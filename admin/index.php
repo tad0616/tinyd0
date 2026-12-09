@@ -1,5 +1,6 @@
 <?php
 
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\Utility;
 use Xmf\Request;
@@ -246,13 +247,27 @@ switch ($op) {
 
         }
 
+        $bootstrap_table = BootstrapTable::render(false, false, true);
+
+        $xoopsTpl->assign('bootstrap_table', $bootstrap_table);
+
         $xoopsTpl->assign('module_name', $xoopsModule->getVar('name'));
+
+        $xoopsTpl->assign('module_desc', _MI_TINYCONTENT_DESC);
+
+        $xoopsTpl->assign('preferences_url', XOOPS_URL . '/modules/system/admin.php?fct=preferences&op=showmod&mod=' . (int) $xoopsModule->getVar('mid'));
 
         $xoopsTpl->assign('ticket_html', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
         $xoopsTpl->assign('rows', $rows);
 
+        $xoopsTpl->assign('row_count', count($rows));
+
+        $xoopsTpl->assign('row_count_text', sprintf(_TC_TOTAL_COUNT, count($rows)));
+
         $xoopsTpl->assign('dest_options', $dest_options);
+
+        $xoopsTpl->assign('has_dest_options', !empty($dest_options));
 
         echo $xoopsTpl->fetch('file:' . XOOPS_ROOT_PATH . '/modules/' . $mydirname . '/templates/admin/tinycontent_admin_index.tpl');
 
@@ -287,11 +302,27 @@ switch ($op) {
 
         $post_submenu = Request::getArray('submenu', [], 'POST');
 
+        // 支援 Bootstrap-Table 分頁／搜尋：先確認不在本次送出清單中的文章是否已有首頁
+        $posted_id_ints = array_values(array_filter(array_map('intval', $post_ids)));
+        $other_has_homepage = false;
+        if (!empty($posted_id_ints)) {
+            $id_list_sql = implode(',', $posted_id_ints);
+            $hp_rs = $xoopsDB->query("SELECT COUNT(*) FROM $mytablename WHERE homepage > 0 AND storyid NOT IN ($id_list_sql)");
+            if ($hp_rs) {
+                list($other_hp_count) = $xoopsDB->fetchRow($hp_rs);
+                $other_has_homepage = ((int) $other_hp_count > 0);
+            }
+            // 若本次明確指定新的首頁，先清除其他未在本次送出清單中的舊首頁標記
+            if ($homepage > 0) {
+                tinyd_db_exec("UPDATE $mytablename SET homepage='0',last_modified=last_modified WHERE homepage > 0 AND storyid NOT IN ($id_list_sql)");
+            }
+        }
+
         foreach ($post_ids as $storyid) {
 
             $storyid = intval($storyid);
 
-            if ($homepage == 0) {
+            if ($homepage == 0 && !$other_has_homepage) {
 
                 $hp_flag = 1;
 
@@ -299,7 +330,7 @@ switch ($op) {
 
             } else {
 
-                $hp_flag = $storyid == $homepage ? 1 : 0;
+                $hp_flag = ($homepage > 0 && $storyid == $homepage) ? 1 : 0;
 
             }
 
@@ -452,6 +483,7 @@ switch ($op) {
         $editor = $ck->render();
 
         $xoopsTpl->assign('module_name', $xoopsModule->getVar('name'));
+        $xoopsTpl->assign('module_desc', _MI_TINYCONTENT_DESC);
         $xoopsTpl->assign('form_title', $form_title);
         $xoopsTpl->assign('is_edit', $op == 'edit');
         $xoopsTpl->assign('next_op', $next_op);

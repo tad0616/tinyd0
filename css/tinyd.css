@@ -1,8 +1,77 @@
-/* TinyD 前台：僅限模組內部元件，避免影響佈景（WCAG AAA 對比 ≥ 7:1） */
-.tinycontent-pagenav {
+/* TinyD 前台樣式（soft-editorial 日系柔和極簡 + 青黛深藍 WCAG AAA 高對比配色）
+ * 所有樣式嚴格限定於模組命名空間內，不覆蓋全站佈景背景、字體與導覽列色彩。 */
+.tinyd-frontend,
+.tinycontent-pagenav,
+.tinyd-nav-block {
     --mod-primary: #0a3d91;
     --mod-primary-hover: #08306f;
+    --mod-panel-bg: #f8f9fa;
+    --mod-border: #e5e7eb;
     --mod-muted: #4d4d4d;
+}
+
+/* 文章主體：舒適行距與細緻標題層級 */
+.tinyd-frontend .tinycontent-article {
+    padding: 0.25rem 0 0.75rem;
+}
+
+.tinyd-frontend .tinycontent-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--mod-border);
+}
+
+.tinyd-frontend .tinycontent-title {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+}
+
+.tinyd-frontend .tinycontent-body {
+    line-height: 1.75;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.tinyd-frontend .tinycontent-body p {
+    margin-bottom: 1.15rem;
+}
+
+.tinyd-frontend .tinycontent-body h2,
+.tinyd-frontend .tinycontent-body h3,
+.tinyd-frontend .tinycontent-body h4 {
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.tinyd-frontend .tinycontent-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.375rem;
+}
+
+.tinyd-frontend .tinycontent-body blockquote {
+    margin: 1.25rem 0;
+    padding: 0.875rem 1.25rem;
+    background-color: var(--mod-panel-bg);
+    border-left: 4px solid var(--mod-primary);
+    border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.tinyd-frontend .tinycontent-body table {
+    max-width: 100%;
+    margin-bottom: 1.25rem;
+}
+
+/* 上下頁導覽：無外框柔和圓角面板 */
+.tinycontent-pagenav {
+    margin-top: 2.25rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--mod-panel-bg);
+    border-radius: 0.5rem;
 }
 
 .tinycontent-pagenav .btn {
@@ -12,7 +81,10 @@
     gap: 0.375rem;
     min-height: 44px;
     min-width: 44px;
+    padding: 0.375rem 0.875rem;
     line-height: 1.25;
+    font-weight: 500;
+    text-decoration: none;
 }
 
 .tinycontent-pagenav .btn-outline-primary {
@@ -24,7 +96,15 @@
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--mod-primary-hover);
     --bs-btn-active-border-color: var(--mod-primary-hover);
+    color: var(--mod-primary);
+    border-color: var(--mod-primary);
     background-color: #fff;
+}
+
+.tinycontent-pagenav .btn-outline-primary:hover {
+    color: #fff;
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
 }
 
 .tinycontent-pagenav .btn-outline-secondary {
@@ -36,7 +116,15 @@
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: #333;
     --bs-btn-active-border-color: #333;
+    color: var(--mod-muted);
+    border-color: var(--mod-muted);
     background-color: #fff;
+}
+
+.tinycontent-pagenav .btn-outline-secondary:hover {
+    color: #fff;
+    background-color: var(--mod-muted);
+    border-color: var(--mod-muted);
 }
 
 .tinycontent-pagenav .btn:focus-visible {
@@ -46,4 +134,23 @@
 
 .tinycontent-pagenav .tinycontent-navtitle {
     color: var(--mod-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    margin-top: 0.375rem;
+}
+
+/* 導覽區塊（低框線清爽列表） */
+.tinyd-nav-block .list-group-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-color: var(--mod-border);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tinyd-nav-block .list-group-item:hover,
+.tinyd-nav-block .list-group-item:focus-visible {
+    background-color: var(--mod-panel-bg);
+    color: var(--mod-primary);
 }

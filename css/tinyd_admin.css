@@ -1,0 +1,422 @@
+/* TinyD 後台樣式（modern-clean 清爽低框線 + 青黛深藍 WCAG AAA 高對比配色） */
+.CPbigTitle {
+    display: none;
+}
+
+.tinyd-admin {
+    --mod-primary: #0a3d91;
+    --mod-primary-hover: #08306f;
+    --mod-panel-bg: #f8f9fa;
+    --mod-border: #e5e7eb;
+    --mod-muted: #4d4d4d;
+    --mod-success: #0f5132;
+    --mod-danger: #8b0000;
+    --mod-danger-hover: #6b0000;
+    --mod-warning: #ffc107;
+    --mod-notice-text: #7a2e0e;
+    padding-top: 0.5rem;
+    padding-bottom: 1.5rem;
+}
+
+/* 頁首工具列（左側標題與說明，右側快捷動作，不加多餘底線） */
+.tinyd-admin .tinyd-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.tinyd-admin .tinyd-page-title {
+    margin: 0;
+    padding: 0;
+    text-indent: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1.3;
+}
+
+.tinyd-admin .tinyd-page-desc {
+    margin: 0.25rem 0 0;
+    font-size: 0.925rem;
+    color: var(--mod-muted);
+}
+
+.tinyd-admin .tinyd-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 列表標題列 */
+.tinyd-admin .tinyd-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.tinyd-admin .tinyd-section-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.tinyd-admin .tinyd-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--mod-primary);
+    background-color: #e8f0fe;
+    border-radius: 999px;
+}
+
+/* 無外框柔和淺色面板 */
+.tinyd-admin .tinyd-panel {
+    background-color: var(--mod-panel-bg);
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.tinyd-admin .tinyd-legend {
+    font-size: 0.875rem;
+    color: var(--mod-muted);
+}
+
+/* 舊版 table.outer 相容（如 xoops_confirm 等系統輸出） */
+.tinyd-admin table.outer {
+    width: 100%;
+    margin-bottom: 1rem;
+    border-collapse: collapse;
+    border: 0;
+}
+
+.tinyd-admin table.outer th,
+.tinyd-admin table.outer td {
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--mod-border);
+    vertical-align: middle;
+}
+
+.tinyd-admin table.outer th,
+.tinyd-admin table.outer td.head {
+    background-color: var(--mod-panel-bg);
+    font-weight: 600;
+}
+
+/* Bootstrap-Table 清爽低框線樣式 */
+.tinyd-admin .bootstrap-table .fixed-table-toolbar {
+    margin-bottom: 0.5rem;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-toolbar .search input {
+    min-height: 44px;
+    border-radius: 0.375rem;
+    border: 1px solid #ced4da;
+    padding: 0.375rem 0.75rem;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-container {
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-container .table {
+    margin-bottom: 0;
+    border: 0;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-container .fixed-table-body {
+    overflow-y: visible;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-container .table thead th {
+    background-color: var(--mod-panel-bg) !important;
+    color: #1f2937 !important;
+    font-weight: 600;
+    border: 0 !important;
+    border-bottom: 2px solid #d1d5db !important;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-container .table tbody td {
+    border: 0;
+    border-bottom: 1px solid var(--mod-border);
+    vertical-align: middle;
+    padding: 0.65rem 0.75rem;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-container .table tbody tr:hover td {
+    background-color: #f3f6fb;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-pagination {
+    margin-top: 0.75rem;
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-pagination .pagination .page-link {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mod-primary);
+}
+
+.tinyd-admin .bootstrap-table .fixed-table-pagination .pagination .page-item.active .page-link {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #fff;
+}
+
+/* 類型徽章 */
+.tinyd-admin .tinyd-type-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #1f2937;
+    background-color: #eef2f6;
+    border-radius: 0.375rem;
+    white-space: nowrap;
+}
+
+/* 表單元件 */
+.tinyd-admin input[type="text"],
+.tinyd-admin input[type="number"],
+.tinyd-admin input[type="file"],
+.tinyd-admin input[type="password"],
+.tinyd-admin select,
+.tinyd-admin textarea {
+    max-width: 100%;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+}
+
+.tinyd-admin .tinyd-weight-input {
+    width: 5rem;
+    display: inline-block;
+    text-align: right;
+    min-height: 38px;
+}
+
+.tinyd-admin .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-left: 0;
+    min-height: 1.5rem;
+}
+
+.tinyd-admin .form-check .form-check-input {
+    float: none;
+    margin: 0;
+}
+
+.tinyd-admin .form-check-input {
+    width: 1.15rem;
+    height: 1.15rem;
+    cursor: pointer;
+}
+
+.tinyd-admin .tinyd-form-section {
+    background-color: #fff;
+    padding: 0.5rem 0;
+}
+
+.tinyd-admin .tinyd-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--mod-panel-bg);
+    border-radius: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+.tinyd-admin .tinyd-action-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem;
+    flex-wrap: nowrap;
+}
+
+/* 按鈕無障礙 44x44 置中與高對比（防止後台全域連結覆蓋字色） */
+.tinyd-admin .btn,
+.tinyd-admin input[type="submit"],
+.tinyd-admin input[type="button"],
+.tinyd-admin input[type="reset"],
+.tinyd-admin button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.375rem 0.875rem;
+    line-height: 1.25;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.tinyd-admin .btn-primary,
+.tinyd-admin a.btn-primary,
+.tinyd-admin input[type="submit"].btn-primary {
+    --bs-btn-bg: var(--mod-primary);
+    --bs-btn-border-color: var(--mod-primary);
+    --bs-btn-hover-bg: var(--mod-primary-hover);
+    --bs-btn-hover-border-color: var(--mod-primary-hover);
+    --bs-btn-active-bg: var(--mod-primary-hover);
+    --bs-btn-active-border-color: var(--mod-primary-hover);
+    --bs-btn-disabled-bg: var(--mod-primary);
+    --bs-btn-disabled-border-color: var(--mod-primary);
+    background-color: var(--mod-primary);
+    border: 1px solid var(--mod-primary);
+    color: #fff !important;
+}
+
+.tinyd-admin .btn-primary:hover,
+.tinyd-admin a.btn-primary:hover {
+    background-color: var(--mod-primary-hover);
+    border-color: var(--mod-primary-hover);
+    color: #fff !important;
+}
+
+.tinyd-admin .btn-outline-primary,
+.tinyd-admin a.btn-outline-primary {
+    --bs-btn-color: var(--mod-primary);
+    --bs-btn-border-color: var(--mod-primary);
+    --bs-btn-hover-bg: var(--mod-primary);
+    --bs-btn-hover-border-color: var(--mod-primary);
+    --bs-btn-hover-color: #fff;
+    background-color: #fff;
+    border: 1px solid var(--mod-primary);
+    color: var(--mod-primary) !important;
+}
+
+.tinyd-admin .btn-outline-primary:hover,
+.tinyd-admin a.btn-outline-primary:hover {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #fff !important;
+}
+
+.tinyd-admin .btn-outline-dark,
+.tinyd-admin a.btn-outline-dark {
+    --bs-btn-color: #1f2937;
+    --bs-btn-border-color: #4b5563;
+    --bs-btn-hover-bg: #1f2937;
+    --bs-btn-hover-border-color: #1f2937;
+    --bs-btn-hover-color: #fff;
+    background-color: #fff;
+    border: 1px solid #4b5563;
+    color: #1f2937 !important;
+}
+
+.tinyd-admin .btn-outline-dark:hover,
+.tinyd-admin a.btn-outline-dark:hover {
+    background-color: #1f2937;
+    border-color: #1f2937;
+    color: #fff !important;
+}
+
+.tinyd-admin .btn-outline-secondary,
+.tinyd-admin a.btn-outline-secondary,
+.tinyd-admin input[type="reset"] {
+    --bs-btn-color: var(--mod-muted);
+    --bs-btn-border-color: var(--mod-muted);
+    --bs-btn-hover-bg: var(--mod-muted);
+    --bs-btn-hover-border-color: var(--mod-muted);
+    --bs-btn-hover-color: #fff;
+    background-color: #fff;
+    border: 1px solid var(--mod-muted);
+    color: var(--mod-muted) !important;
+}
+
+.tinyd-admin .btn-outline-secondary:hover,
+.tinyd-admin a.btn-outline-secondary:hover,
+.tinyd-admin input[type="reset"]:hover {
+    background-color: var(--mod-muted);
+    border-color: var(--mod-muted);
+    color: #fff !important;
+}
+
+.tinyd-admin .btn-outline-danger,
+.tinyd-admin a.btn-outline-danger {
+    --bs-btn-color: var(--mod-danger);
+    --bs-btn-border-color: var(--mod-danger);
+    --bs-btn-hover-bg: var(--mod-danger);
+    --bs-btn-hover-border-color: var(--mod-danger);
+    --bs-btn-hover-color: #fff;
+    background-color: #fff;
+    border: 1px solid var(--mod-danger);
+    color: var(--mod-danger) !important;
+}
+
+.tinyd-admin .btn-outline-danger:hover,
+.tinyd-admin a.btn-outline-danger:hover {
+    background-color: var(--mod-danger);
+    border-color: var(--mod-danger);
+    color: #fff !important;
+}
+
+.tinyd-admin button:disabled,
+.tinyd-admin input[type="submit"]:disabled,
+.tinyd-admin .btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* 連結與輔助文字 */
+.tinyd-admin a:not(.btn) {
+    color: var(--mod-primary);
+    text-decoration: none;
+}
+
+.tinyd-admin a:not(.btn):hover {
+    color: var(--mod-primary-hover);
+    text-decoration: underline;
+}
+
+.tinyd-admin a.text-danger {
+    color: var(--mod-danger) !important;
+}
+
+.tinyd-admin .text-muted,
+.tinyd-admin .form-text {
+    color: var(--mod-muted) !important;
+}
+
+.tinyd-admin .tinyd-notice-text {
+    color: var(--mod-notice-text);
+    font-size: 0.875rem;
+}
+
+.tinyd-admin :focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+}
+
+/* Bootstrap-Table 分頁頁數選單按鈕保持高度與深色字 */
+.tinyd-admin .bootstrap-table .page-list .dropdown-toggle {
+    min-height: 44px;
+    background-color: #fff;
+    border: 1px solid var(--mod-muted);
+    color: #1f2937 !important;
+}
