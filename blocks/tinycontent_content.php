@@ -58,14 +58,19 @@ function b_tinycontent_content_show( $options )
 	}
 
 	// get my config
-	$module_handler =& xoops_gethandler('module');
-	$config_handler =& xoops_gethandler('config');
-	$module =& $module_handler->getByDirname($mydirname);
-	$config =& $config_handler->getConfigsByCat(0, $module->getVar('mid'));
+	$module_handler = xoops_gethandler('module');
+	$config_handler = xoops_gethandler('config');
+	$module = $module_handler->getByDirname($mydirname);
+	$config = $config_handler->getConfigsByCat(0, $module->getVar('mid'));
 	$space2nbsp = empty( $config['tc_space2nbsp'] ) ? 0 : 1 ;
 
-	$result = $xoopsDB->query( "SELECT text,title,link,nohtml,nosmiley,nobreaks,address FROM $mytablename WHERE storyid='{$options[1]}'" ) ;
-	list( $text,$title,$link,$nohtml,$nosmiley,$nobreaks,$address ) = $xoopsDB->fetchRow( $result ) ;
+	$storyid = empty( $options[1] ) ? 0 : (int) $options[1] ;
+	$is_summary = false ;
+	$result = $xoopsDB->query( "SELECT text,title,link,nohtml,nosmiley,nobreaks,address FROM $mytablename WHERE storyid='$storyid'" ) ;
+	// 指定的文章不存在時不顯示區塊，避免把 null 傳入後續字串處理
+	$row = $result ? $xoopsDB->fetchRow( $result ) : false ;
+	if( empty( $row ) ) return array() ;
+	list( $text,$title,$link,$nohtml,$nosmiley,$nobreaks,$address ) = $row ;
 
 	// getting "content"
 	if( $link > 0 ) {
@@ -85,7 +90,7 @@ function b_tinycontent_content_show( $options )
 
 	} else {
 
-		$myts =& TinyDTextSanitizer::getInstance();
+		$myts = TinyDTextSanitizer::getInstance();
 		$shorten_text = $myts->tinyExtractSummary( $text ) ;
 		$is_summary = ( $shorten_text != $text ) ;
 		$content = tc_content_render( $shorten_text , $nohtml , $nosmiley , $nobreaks , $space2nbsp ) ;
@@ -94,14 +99,14 @@ function b_tinycontent_content_show( $options )
 
 	// if template file exists, parse it.
 	if( file_exists( "$mymodpath/templates/blocks/tinycontent_content_block.tpl" ) ) {
-		$myts =& TinyDTextSanitizer::getInstance() ;
+		$myts = TinyDTextSanitizer::getInstance() ;
 		$tpl = new XoopsTpl();
 		$tpl->assign( array(
-			'storyid' => $options[1] ,
+			'storyid' => $storyid ,
 			'mymoddir' => $mymoddir ,
 			'is_summary' => $is_summary ,
 			'lang_more' => _MORE ,
-			'title' => $myts->makeTboxData4Show( $title ) ,
+			'title' => $myts->htmlSpecialChars( $title ) ,
 			'content' => $content
 		) ) ;
 		$block['content'] = $tpl->fetch( "file:$mymodpath/templates/blocks/tinycontent_content_block.tpl" ) ;
@@ -130,6 +135,17 @@ function b_tinycontent_content_edit( $options )
 	$mydirname4edit = htmlspecialchars( $mydirname , ENT_QUOTES ) ;
 	$old_storyid = empty( $options[1] ) ? 0 : intval( $options[1] ) ;
 
+	if( ! defined( 'TINYCONTENT_MB_LOADED' ) ) {
+		if ( file_exists( XOOPS_ROOT_PATH . "/modules/$mydirname/language/{$xoopsConfig['language']}/main.php" ) ) {
+			include_once( XOOPS_ROOT_PATH . "/modules/$mydirname/language/{$xoopsConfig['language']}/main.php" ) ;
+		} else {
+			include_once( XOOPS_ROOT_PATH . "/modules/$mydirname/language/english/main.php" ) ;
+		}
+	}
+	$lang_select = htmlspecialchars( _TC_BLOCK_SELECTSTORY , ENT_QUOTES ) ;
+	$lang_reflect = htmlspecialchars( _TC_BLOCK_REFLECT , ENT_QUOTES ) ;
+	$lang_edit = htmlspecialchars( _TC_BLOCK_EDITSTORY , ENT_QUOTES ) ;
+
 	$storyid_options = "<option value='0'>----</option>\n" ;
 	$result = $xoopsDB->query( "SELECT storyid,title FROM $mytablename" ) ;
 	while( list( $storyid , $title ) = $xoopsDB->fetchRow( $result ) ) {
@@ -141,9 +157,9 @@ function b_tinycontent_content_edit( $options )
 		<input type='hidden' name='options[0]' value='$mydirname4edit' />
 		<input type='hidden' name='id4js' value='$old_storyid' />
 		<input type='hidden' name='title4js' value='----' />
-		<select name='options[1]' onchange='document.blockform.id4js.value=this.value;document.blockform.title4js.value=this.options[this.selectedIndex].text;'>$storyid_options</select>
-		<img src='$mymoddir/images/reflect.gif' onClick=\"document.blockform.btitle.value=document.blockform.title4js.value\" alt='reflect' />
-		<img src='$mymoddir/images/editicon.gif' onClick=\"window.open('{$mymoddir}/admin/index.php?op=edit&amp;id='+document.blockform.id4js.value,'','');return(false);\" alt='"._EDIT."' />
+		<select name='options[1]' aria-label='$lang_select' onchange='this.form.elements[\"id4js\"].value=this.value;this.form.elements[\"title4js\"].value=this.options[this.selectedIndex].text;'>$storyid_options</select>
+		<button type='button' class='btn btn-sm btn-outline-secondary' style='min-height:44px;min-width:44px;' onclick=\"var f=this.form,t=f.elements['title']||f.elements['btitle'];if(t){t.value=f.elements['title4js'].value;}\"><img src='$mymoddir/images/reflect.gif' alt='' /> $lang_reflect</button>
+		<button type='button' class='btn btn-sm btn-outline-secondary' style='min-height:44px;min-width:44px;' onclick=\"window.open('{$mymoddir}/admin/index.php?op=edit&amp;id='+this.form.elements['id4js'].value,'_blank','noopener');return(false);\"><img src='$mymoddir/images/editicon.gif' alt='' /> $lang_edit</button>
 	\n" ;
 
 	return $ret ;

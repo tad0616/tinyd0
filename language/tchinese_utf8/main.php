@@ -9,7 +9,13 @@ if( defined( 'FOR_XOOPS_LANG_CHECKER' ) || ! defined( 'TINYCONTENT_MB_LOADED' ) 
 // Appended by Xoops Language Checker -GIJOE- in 2004-06-02 17:58:48
 define('_TC_NEXTPAGE','往下');
 define('_TC_PREVPAGE','往前');
-define('_TC_TOPOFCONTENTS','Top of contents');
+define('_TC_TOPOFCONTENTS','回到內容首頁');
+
+define('_TC_PAGENAV','內容頁面導覽');
+define('_TC_PRINT_NOW','列印本頁');
+define('_TC_BLOCK_SELECTSTORY','區塊要顯示的文章');
+define('_TC_BLOCK_REFLECT','將所選文章標題套用為區塊標題');
+define('_TC_BLOCK_EDITSTORY','編輯所選文章（另開新視窗）');
 
 define( 'TINYCONTENT_MB_LOADED' , 1 ) ;
 

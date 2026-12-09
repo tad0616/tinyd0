@@ -72,7 +72,8 @@ include_once XOOPS_ROOT_PATH . "/modules/$mydirname/include/constants.inc.php";
 
 $modversion['name'] = _MI_TINYCONTENT_NAME . $mydirnumber;
 
-$modversion['version']   = isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511 ? '4.0.0-Stable' : '4.0';
+$modversion['version']   = isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511 ? '4.0.1-Stable' : '4.01';
+// release: 2026-12-09 v4.01
 $modversion['min_php']   = '8.3.0';
 $modversion['min_xoops'] = '2.5.11';
 
@@ -134,15 +135,15 @@ $modversion['hasMain'] = 1;
 
 // get my config
 
-$module_handler = &xoops_gethandler('module');
+$module_handler = xoops_gethandler('module');
 
-$module = &$module_handler->getByDirname($mydirname);
+$module = $module_handler->getByDirname($mydirname);
 
 if (is_object($module)) {
 
-    $config_handler = &xoops_gethandler('config');
+    $config_handler = xoops_gethandler('config');
 
-    $config = &$config_handler->getConfigsByCat(0, $module->getVar('mid'));
+    $config = $config_handler->getConfigsByCat(0, $module->getVar('mid'));
 
     $myts = \MyTextSanitizer::getInstance();
 
@@ -156,7 +157,7 @@ if (is_object($module)) {
 
     while (list($storyid, $title, $link) = $xoopsDB->fetchRow($result)) {
 
-        $modversion['sub'][$i]['name'] = $myts->makeTboxData4Show($title);
+        $modversion['sub'][$i]['name'] = $myts->htmlSpecialChars($title);
 
         if (!empty($config['tc_force_mod_rewrite']) || $link == TC_WRAPTYPE_USEREWRITE) {
 
@@ -446,8 +447,13 @@ $modversion['hasNotification'] = 0;
 
 // onUpdate
 
-if (!empty($_POST['fct']) && !empty($_POST['op']) && $_POST['fct'] == 'modulesadmin' && $_POST['op'] == 'update_ok' && $_POST['dirname'] == $modversion['dirname']) {
+// XOOPS 2.5.x／2.7.x 的模組更新表單送出的是 module（舊版為 dirname）
+$tinyd_update_fct    = \Xmf\Request::getString('fct', '', 'POST');
+$tinyd_update_op     = \Xmf\Request::getString('op', '', 'POST');
+$tinyd_update_module = \Xmf\Request::getString('module', \Xmf\Request::getString('dirname', '', 'POST'), 'POST');
 
-    include dirname(__FILE__) . "/include/onupdate.inc.php";
+if ('modulesadmin' === $tinyd_update_fct && 'update_ok' === $tinyd_update_op && $tinyd_update_module === $modversion['dirname']) {
+
+    include_once dirname(__FILE__) . "/include/onupdate.inc.php";
 
 }

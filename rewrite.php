@@ -51,6 +51,10 @@ $mydirnumber = $regs[2] === '' ? '' : intval( $regs[2] ) ;
 $mymodpath = XOOPS_ROOT_PATH."/modules/$mydirname" ;
 $mytablename = $xoopsDB->prefix( "tinycontent{$mydirnumber}" ) ;
 
+// 外部檔案包裝功能已停用：一律回應找不到檔案，不再讀取 content/ 下的檔案
+redirect_header( XOOPS_URL.'/' , 2 , _TC_FILENOTFOUND ) ;
+exit ;
+
 // check if $_GET['wrap'] is specified & exists the file
 if( empty( $_GET['wrap'] ) ) {
 	redirect_header( XOOPS_URL.'/' , 2 , _TC_FILENOTFOUND ) ;

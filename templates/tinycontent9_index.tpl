@@ -12,12 +12,12 @@
 </article>
 
 <{if $is_display_pagenav }>
-<nav class="mt-4 pt-3 border-top d-print-none" aria-label="pagination">
+<nav class="tinycontent-pagenav mt-4 pt-3 border-top d-print-none" aria-label="<{$lang_pagenav|default:''}>">
 	<div class="row align-items-start g-2">
 		<div class="col-4 text-start">
 		<{if $prev_link }>
 			<a class="btn btn-outline-primary btn-sm" href="<{$vmod_url}>/<{$prev_link}>" accesskey="P">&laquo; <{$lang_prevpage}></a>
-			<div class="small text-muted mt-1"><{$prev_title}></div>
+			<div class="small mt-1 tinycontent-navtitle"><{$prev_title}></div>
 		<{/if}>
 		</div>
 		<div class="col-4 text-center">
@@ -26,7 +26,7 @@
 		<div class="col-4 text-end">
 		<{if $next_link }>
 			<a class="btn btn-outline-primary btn-sm" href="<{$vmod_url}>/<{$next_link}>" accesskey="N"><{$lang_nextpage}> &raquo;</a>
-			<div class="small text-muted mt-1"><{$next_title}></div>
+			<div class="small mt-1 tinycontent-navtitle"><{$next_title}></div>
 		<{/if}>
 		</div>
 	</div>

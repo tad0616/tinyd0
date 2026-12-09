@@ -31,8 +31,8 @@
                 <div><{$editor}></div>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label fw-bold"><{$smarty.const._OPTIONS}></label>
+            <fieldset class="mb-3">
+                <legend class="form-label fw-bold fs-6"><{$smarty.const._OPTIONS}></legend>
                 <div class="d-flex flex-wrap gap-4">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="tinyd-nosmiley" name="nosmiley" value="1"<{if $nosmiley}> checked="checked"<{/if}>>
@@ -47,7 +47,7 @@
                         <label class="form-check-label" for="tinyd-submenu"><{$smarty.const._TC_SUBMENU}></label>
                     </div>
                 </div>
-            </div>
+            </fieldset>
 
             <div class="row g-3">
                 <div class="col-md-6">

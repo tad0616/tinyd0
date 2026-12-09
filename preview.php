@@ -37,10 +37,9 @@ include( '../../mainfile.php' ) ;
 include_once( 'class/tinyd.textsanitizer.php' ) ;
 include_once( 'include/render_function.inc.php' ) ;
 include_once( 'include/constants.inc.php' ) ;
-// include_once( "include/gtickets.php" ) ;
 
 // $myts
-$myts =& TinyDTextSanitizer::getInstance() ;
+$myts = TinyDTextSanitizer::getInstance() ;
 
 // only Administrator can show
 if( ! is_object( $xoopsUser ) || ! $xoopsUser->isAdmin() ) exit ;

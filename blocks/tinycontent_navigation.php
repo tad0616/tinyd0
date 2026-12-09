@@ -52,10 +52,10 @@ if( ! function_exists( 'tinyd_block_nav_base' ) ) {
 function tinyd_block_nav_base( $mydirname , $mydirnumber )
 {
 	// get my config
-	$module_handler =& xoops_gethandler('module');
-	$config_handler =& xoops_gethandler('config');
-	$module =& $module_handler->getByDirname($mydirname);
-	$config =& $config_handler->getConfigsByCat(0, $module->getVar('mid'));
+	$module_handler = xoops_gethandler('module');
+	$config_handler = xoops_gethandler('config');
+	$module = $module_handler->getByDirname($mydirname);
+	$config = $config_handler->getConfigsByCat(0, $module->getVar('mid'));
 	$navblock_target = empty( $config['tc_navblock_target'] ) ? 1 : intval( $config['tc_navblock_target'] ) ;
 
 	if( empty( $config['tc_modulesless_dir'] ) ) { 
@@ -66,7 +66,7 @@ function tinyd_block_nav_base( $mydirname , $mydirnumber )
 		$tc_rewrite_dir = "" ;
 	}
 
-	$myts =& MyTextSanitizer::getInstance() ;
+	$myts = MyTextSanitizer::getInstance() ;
 	$db = XoopsDatabaseFactory::getDatabaseConnection() ;
 
 	$whr_submenu = $navblock_target == 2 ? "submenu=1" : "1" ;
@@ -81,7 +81,7 @@ function tinyd_block_nav_base( $mydirname , $mydirnumber )
 		$block["links"][] = array(
 			"href" => $href ,
 			"id" => $id ,
-			"title" => $myts->makeTboxData4Show( $title ) ,
+			"title" => $myts->htmlSpecialChars( $title ) ,
 			"date" => formatTimestamp( $last_modified ) ,
 			"last_modified" => $last_modified
 		) ;

@@ -12,6 +12,11 @@ define("_TC_SENDSTORY","Send this Story to a Friend");
 define("_TC_NEXTPAGE","Next");
 define("_TC_PREVPAGE","Previous");
 define("_TC_TOPOFCONTENTS","Top of contents");
+define('_TC_PAGENAV','Content page navigation');
+define('_TC_PRINT_NOW','Print this page');
+define('_TC_BLOCK_SELECTSTORY','Content to display in this block');
+define('_TC_BLOCK_REFLECT','Use the selected content title as block title');
+define('_TC_BLOCK_EDITSTORY','Edit the selected content (opens in a new window)');
 
 // whether parameter for "mailto:" is already rawurlencoded
 define("_TC_DONE_MAILTOENCODE" , false ) ;

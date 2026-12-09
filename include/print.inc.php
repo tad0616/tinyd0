@@ -30,29 +30,37 @@
 if( ! defined( 'XOOPS_ROOT_PATH' ) ) exit ;
 
 require_once( XOOPS_ROOT_PATH.'/class/template.php' ) ;
+include_once( dirname( __FILE__ ) . '/functions.inc.php' ) ;
 
 // $myts
-$myts =& MyTextSanitizer::getInstance() ;
+$myts = MyTextSanitizer::getInstance() ;
 
 extract( $result_array ) ;
 
 // header part
 header( 'Content-Type:text/html; charset='._CHARSET ) ;
 $tpl = new XoopsTpl();
-$tpl->xoops_setTemplateDir(XOOPS_ROOT_PATH.'/themes');
-$tpl->xoops_setCaching(2);
-$tpl->xoops_setCacheTime(0);
+// 使用 Smarty 3/4/5 共通 API，避免 XoopsTpl::xoops_set* 棄用警告（原 setCacheTime(0) 即關閉快取）
+if (method_exists($tpl, 'setTemplateDir')) {
+	$tpl->setTemplateDir(XOOPS_ROOT_PATH . '/themes');
+} else {
+	$tpl->template_dir = XOOPS_ROOT_PATH . '/themes';
+}
+$tpl->caching = 0;
 
 $tpl->assign('charset', _CHARSET);
+$tpl->assign('bootstrap_css', tinyd_bootstrap5_css_url());
+$tpl->assign('langcode', defined('_LANGCODE') ? _LANGCODE : 'en');
 $tpl->assign('sitename', $xoopsConfig['sitename']);
 $tpl->assign('site_url', XOOPS_URL);
 $tpl->assign('content_url', XOOPS_URL."/modules/$mydirname/index.php?id=$storyid");
 $tpl->assign('lang_comesfrom', sprintf(_TC_THISCOMESFROM, $xoopsConfig['sitename']));
 $tpl->assign('lang_contentfrom', _TC_URLFORSTORY);
+$tpl->assign('lang_print', _TC_PRINT_NOW);
 
-$myts =& MyTextSanitizer::getInstance() ;
-$tpl->assign( 'title' , $myts->makeTboxData4Show( $title ) ) ;
-$tpl->assign( 'tinyd_title' , $myts->makeTboxData4Show( $title ) ) ;
+$myts = MyTextSanitizer::getInstance() ;
+$tpl->assign( 'title' , $myts->htmlSpecialChars( $title ) ) ;
+$tpl->assign( 'tinyd_title' , $myts->htmlSpecialChars( $title ) ) ;
 
 $tpl->assign( 'modulename' , $xoopsModule->getVar('name') ) ;
 

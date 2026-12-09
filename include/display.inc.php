@@ -38,7 +38,7 @@ $xoopsOption['template_main'] = "tinycontent{$mydirnumber}_index.tpl" ;
 include( XOOPS_ROOT_PATH . '/header.php' ) ;
 
 // $myts
-$myts =& MyTextSanitizer::getInstance() ;
+$myts = MyTextSanitizer::getInstance() ;
 
 extract( $result_array ) ;
 
@@ -112,7 +112,7 @@ if( $xoopsModuleConfig['tc_display_pagenav'] == 3 ) {
 }
 
 if( ! empty( $prev_array ) ) {
-	$prev_title = $myts->makeTboxData4Show( $prev_array['title'] ) ;
+	$prev_title = $myts->htmlSpecialChars( $prev_array['title'] ) ;
 	if( ! empty( $xoopsModuleConfig['tc_force_mod_rewrite'] ) || $prev_array['link'] == TC_WRAPTYPE_USEREWRITE ) {
 		$prev_link = $tc_rewrite_dir . sprintf( TC_REWRITE_FILENAME_FMT , $prev_array['storyid'] ) ;
 	} else {
@@ -124,7 +124,7 @@ if( ! empty( $prev_array ) ) {
 }
 
 if( ! empty( $next_array ) ) {
-	$next_title = $myts->makeTboxData4Show( $next_array['title'] ) ;
+	$next_title = $myts->htmlSpecialChars( $next_array['title'] ) ;
 	if( ! empty( $xoopsModuleConfig['tc_force_mod_rewrite'] ) || $next_array['link'] == TC_WRAPTYPE_USEREWRITE ) {
 		$next_link = $tc_rewrite_dir . sprintf( TC_REWRITE_FILENAME_FMT , $next_array['storyid'] ) ;
 	} else {
@@ -153,9 +153,9 @@ $content = str_replace( '{X_SITEURL}' , XOOPS_URL , $content ) ;
 // assignment to Smarty
 $xoopsTpl->assign( 'mod_url' , $mod_url ) ;
 $xoopsTpl->assign( 'vmod_url' , $vmod_url ) ;
-$xoopsTpl->assign( 'tinyd_title' , $myts->makeTboxData4Show( $title ) ) ;
-$xoopsTpl->assign( 'xoops_pagetitle' , $myts->makeTboxData4Show( $title ) ) ;
-$xoopsTpl->assign( 'xoops_module_header' , $xoopsModuleConfig['tc_common_htmlheader'] . "\n" . $html_header . "\n" . $xoopsTpl->get_template_vars( "xoops_module_header" ) ) ;
+$xoopsTpl->assign( 'tinyd_title' , $myts->htmlSpecialChars( $title ) ) ;
+$xoopsTpl->assign( 'xoops_pagetitle' , $myts->htmlSpecialChars( $title ) ) ;
+$xoopsTpl->assign( 'xoops_module_header' , $xoopsModuleConfig['tc_common_htmlheader'] . "\n" . $html_header . "\n" . ( method_exists( $xoopsTpl , 'getTemplateVars' ) ? $xoopsTpl->getTemplateVars( "xoops_module_header" ) : $xoopsTpl->get_template_vars( "xoops_module_header" ) ) ) ;
 $xoopsTpl->assign( 'content' , $content ) ;
 $xoopsTpl->assign( 'mail_link', $mail_link ) ;
 $xoopsTpl->assign( 'lang_printerpage' , _TC_PRINTERFRIENDLY ) ;
@@ -163,6 +163,11 @@ $xoopsTpl->assign( 'lang_sendstory' , _TC_SENDSTORY ) ;
 $xoopsTpl->assign( 'lang_nextpage' , _TC_NEXTPAGE ) ;
 $xoopsTpl->assign( 'lang_prevpage' , _TC_PREVPAGE ) ;
 $xoopsTpl->assign( 'lang_topofcontents' , _TC_TOPOFCONTENTS ) ;
+$xoopsTpl->assign( 'lang_pagenav' , _TC_PAGENAV ) ;
+// 模組前台無障礙高對比樣式（帶 filemtime 破快取）
+if( isset( $xoTheme ) && is_object( $xoTheme ) && file_exists( "$mymodpath/css/tinyd.css" ) ) {
+	$xoTheme->addStylesheet( XOOPS_URL . "/modules/$mydirname/css/tinyd.css?v=" . filemtime( "$mymodpath/css/tinyd.css" ) ) ;
+}
 $xoopsTpl->assign( 'is_display_print_icon' , $xoopsModuleConfig['tc_display_print_icon'] ) ;
 $xoopsTpl->assign( 'is_display_friend_icon' , $xoopsModuleConfig['tc_display_friend_icon'] ) ;
 $xoopsTpl->assign( 'is_display_pagenav' , $xoopsModuleConfig['tc_display_pagenav'] ) ;

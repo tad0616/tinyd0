@@ -58,12 +58,12 @@ if( ! function_exists( 'tinyd_search_base' ) ) {
 function tinyd_search_base( $mydirname , $mydirnumber , $keywords , $andor , $limit , $offset , $userid )
 {
 	// get my config
-	$module_handler =& xoops_gethandler('module');
-	$config_handler =& xoops_gethandler('config');
-	$module =& $module_handler->getByDirname($mydirname);
-	$config =& $config_handler->getConfigsByCat(0, $module->getVar('mid'));
+	$module_handler = xoops_gethandler('module');
+	$config_handler = xoops_gethandler('config');
+	$module = $module_handler->getByDirname($mydirname);
+	$config = $config_handler->getConfigsByCat(0, $module->getVar('mid'));
 
-	$myts =& TinyDTextSanitizer::getInstance() ;
+	$myts = TinyDTextSanitizer::getInstance() ;
 	$db = XoopsDatabaseFactory::getDatabaseConnection() ;
 
 	// XOOPS Search module

@@ -33,44 +33,13 @@ define( 'TC_RENDER_FUNCTIONS_INCLUDED' , 1 ) ;
 
 function tc_content_render( $text , $nohtml , $nosmiley , $nobreaks , $nbsp = 0 )
 {
-	$myts =& TinyDTextSanitizer::getInstance();
+	$myts = TinyDTextSanitizer::getInstance();
 
-	if( $nohtml >= 16 ) {
+	if( $nohtml >= 8 ) {
 
-		// db content (PEAR wiki)
-		if( ! defined( 'PATH_SEPARATOR' ) ) define( 'PATH_SEPARATOR' , DIRECTORY_SEPARATOR == '/' ? ':' : ';' ) ;
-		ini_set( 'include_path' , ini_get('include_path') . PATH_SEPARATOR . XOOPS_ROOT_PATH . '/common/PEAR' ) ;
-		include_once "Text/Wiki.php";
-		// include_once "Text/sunday_Wiki.php";
-		$wiki = new Text_Wiki(); // create instance
-
-		// Configuration
-		$wiki->deleteRule( 'Wikilink' ); // remove a rule for auto-linking
-		$wiki->setFormatConf( 'Xhtml' , 'translate' , HTML_SPECIALCHARS ) ; // HTML_ENTITIES -> HTML_SPECIALCHARS
-
-		// $wiki = new sunday_Text_Wiki(); // create instance
-		//$text = str_replace ( "\r\n", "\n", $text );
-		//$text = str_replace ( "~\n", "[br]", $text );
-		//$text = $wiki->transform($text);
-		//$content = str_replace ( "[br]", "<br/>", $text );
-		// special thx to minahito! you are great!!
-		$content = $wiki->transform($text);
-
-		if( $nohtml & 2 ) {
-			$content = $myts->displayTarea( $content , 1 , ! $nosmiley , 1 , 1 , ! $nobreaks , $nbsp ) ;
-		}
-
-	} else if( $nohtml >= 8 ) {
-
-		// db content (PHP)
-		ob_start() ;
-		eval( $text ) ;
-		$content = ob_get_contents() ;
-		ob_end_clean() ;
-
-		if( $nohtml & 2 ) {
-			$content = $myts->displayTarea( $content , 1 , ! $nosmiley , 1 , 1 , ! $nobreaks , $nbsp ) ;
-		}
+		// 舊版 PHP（8/10）與 Text_Wiki（16/18）型態已停用，不再 eval 或載入 PEAR，改以純文字安全顯示
+		$content = htmlspecialchars( (string) $text , ENT_QUOTES , defined( '_CHARSET' ) ? _CHARSET : 'UTF-8' ) ;
+		if( ! $nobreaks ) $content = nl2br( $content ) ;
 
 	} else if( $nohtml < 4 ) {
 

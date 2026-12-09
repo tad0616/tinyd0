@@ -12,10 +12,10 @@ CREATE TABLE tinycontent9 (
   link tinyint(1) NOT NULL default '0',
   address varchar(255) default NULL,
   submenu tinyint(1) NOT NULL default '0',
-  last_modified timestamp,
-  created datetime NOT NULL default '2001-1-1 00:00:00',
+  last_modified timestamp NULL DEFAULT NULL,
+  created datetime NOT NULL default '2001-01-01 00:00:00',
   html_header text default NULL,
   KEY (blockid),
   PRIMARY KEY (storyid)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB;
 

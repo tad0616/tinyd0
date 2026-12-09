@@ -2,6 +2,7 @@
 
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\Utility;
+use Xmf\Request;
 
 $mydirname = basename(dirname(dirname(__FILE__)));
 
@@ -21,13 +22,13 @@ include_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 
 include_once '../class/tinyd.textsanitizer.php';
 
-include_once '../include/gtickets.php';
+include_once '../include/functions.inc.php';
 
 require_once __DIR__ . '/header.php';
 
 // branch for altsys
 
-if (defined('XOOPS_TRUST_PATH') && !empty($_GET['lib'])) {
+if (defined('XOOPS_TRUST_PATH') && '' !== Request::getString('lib', '', 'GET')) {
 
     $mydirname = basename(dirname(dirname(__FILE__)));
 
@@ -35,9 +36,9 @@ if (defined('XOOPS_TRUST_PATH') && !empty($_GET['lib'])) {
 
     // common libs (eg. altsys)
 
-    $lib = preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['lib']);
+    $lib = preg_replace('/[^a-zA-Z0-9_-]/', '', Request::getString('lib', '', 'GET'));
 
-    $page = preg_replace('/[^a-zA-Z0-9_-]/', '', @$_GET['page']);
+    $page = preg_replace('/[^a-zA-Z0-9_-]/', '', Request::getString('page', '', 'GET'));
 
     if (file_exists(XOOPS_TRUST_PATH . '/libs/' . $lib . '/' . $page . '.php')) {
 
@@ -91,45 +92,30 @@ if (!function_exists('mb_internal_encoding')) {
 
 // these initializing code is provisional. they will be removed
 
-$globals = array(
+// 維持原本 GET 優先於 POST 的讀取順序
+$op = Request::hasVar('op', 'GET') ? Request::getCmd('op', '', 'GET') : Request::getCmd('op', '', 'POST');
 
-    'op' => '',
-
-    'id' => 0,
-
-);
-
-foreach ($globals as $global => $default) {
-
-    if (isset($_GET[$global])) {
-        $$global = $_GET[$global];
-    } else if (isset($_POST[$global])) {
-        $$global = $_POST[$global];
-    } else {
-        $$global = $default;
-    }
-
-}
-
-$id = intval($id);
+$id = Request::hasVar('id', 'GET') ? Request::getInt('id', 0, 'GET') : Request::getInt('id', 0, 'POST');
 
 // end of initialization
 
 // submit redirection
 
-if (!empty($_POST['preview']) && $op == 'add') {
+$is_preview = '' !== Request::getString('preview', '', 'POST');
+
+if ($is_preview && $op == 'add') {
     $op = 'submit';
 }
 
-if (!empty($_POST['preview']) && $op == 'editit') {
+if ($is_preview && $op == 'editit') {
     $op = 'edit';
 }
 
-if (!empty($_POST['moveto']) && $op == 'update') {
+if ('' !== Request::getString('moveto', '', 'POST') && $op == 'update') {
     $op = 'moveto';
 }
 
-if (!empty($_POST['cancel'])) {
+if ('' !== Request::getString('cancel', '', 'POST')) {
 
     redirect_header('index.php?op=show', 0, _CANCEL);
 
@@ -145,7 +131,7 @@ $mymodurl = XOOPS_URL . "/modules/$mydirname";
 
 $mytablename = $xoopsDB->prefix("tinycontent{$mydirnumber}");
 
-$myts = &TinyDTextSanitizer::getInstance();
+$myts = TinyDTextSanitizer::getInstance();
 
 // ------------------------------------------------------------------------- //
 
@@ -212,7 +198,7 @@ switch ($op) {
                     $date_ts = ($last_modified > 86400) ? $last_modified : (($created_ts > 86400) ? $created_ts : 0);
                     $date4show = $date_ts ? date('Y-m-d H:i', $date_ts) : '-';
 
-            $title4show = $myts->makeTboxData4Show($title);
+            $title4show = $myts->htmlSpecialChars($title);
 
             $op_for_edit = 'edit';
 
@@ -262,7 +248,7 @@ switch ($op) {
 
         $xoopsTpl->assign('module_name', $xoopsModule->getVar('name'));
 
-        $xoopsTpl->assign('ticket_html', $xoopsGTicket->getTicketHtml(__LINE__));
+        $xoopsTpl->assign('ticket_html', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
         $xoopsTpl->assign('rows', $rows);
 
@@ -282,21 +268,26 @@ switch ($op) {
 
     case "update":
 
-        // Ticket Check
+        // Token Check
 
-        if (!$xoopsGTicket->check()) {
+        tinyd_check_token();
 
-            redirect_header(XOOPS_URL . '/', 3, $xoopsGTicket->getErrors());
+        $post_ids = Request::getArray('id', [], 'POST');
 
+        if (empty($post_ids)) {
+            redirect_header("index.php?op=show", 1, _TC_DBUPDATED);
+            exit;
         }
 
-        if (!is_array($_POST['id'])) {
-            break;
-        }
+        $homepage = Request::getInt('homepage', 0, 'POST');
 
-        $homepage = empty($_POST['homepage']) ? 0 : intval($_POST['homepage']);
+        $post_blockid = Request::getArray('blockid', [], 'POST');
 
-        foreach ($_POST['id'] as $storyid) {
+        $post_visible = Request::getArray('visible', [], 'POST');
+
+        $post_submenu = Request::getArray('submenu', [], 'POST');
+
+        foreach ($post_ids as $storyid) {
 
             $storyid = intval($storyid);
 
@@ -312,15 +303,15 @@ switch ($op) {
 
             }
 
-            $blockid = empty($_POST['blockid'][$storyid]) ? 0 : intval($_POST['blockid'][$storyid]);
+            $blockid = empty($post_blockid[$storyid]) ? 0 : (int) $post_blockid[$storyid];
 
-            $visible = empty($_POST['visible'][$storyid]) ? 0 : 1;
+            $visible = empty($post_visible[$storyid]) ? 0 : 1;
 
-            $submenu = empty($_POST['submenu'][$storyid]) ? 0 : 1;
+            $submenu = empty($post_submenu[$storyid]) ? 0 : 1;
 
             $sql = "UPDATE $mytablename SET blockid='$blockid',visible='$visible',homepage='$hp_flag',submenu='$submenu',last_modified=last_modified WHERE storyid='$storyid'";
 
-            $xoopsDB->query($sql) or die(_TC_ERRORINSERT);
+            tinyd_db_exec($sql) or die(_TC_ERRORINSERT);
 
         }
 
@@ -340,11 +331,16 @@ switch ($op) {
 
     case "edit":
 
+        // 預覽會把內容寫入 session 並於 preview.php 渲染，必須先驗證 XOOPS Token 再做任何處理
+        if ($is_preview) {
+            tinyd_check_token();
+        }
+
         tinyd_cp_header('index.php?op=submit');
 
         // initialization
 
-        if (!empty($_POST['preview'])) {
+        if ($is_preview) {
 
             $globals = array(
 
@@ -374,8 +370,8 @@ switch ($op) {
 
             foreach ($globals as $global => $default) {
 
-                if (isset($_POST[$global])) {
-                    $$global = $myts->stripSlashesGPC($_POST[$global]);
+                if (Request::hasVar($global, 'POST')) {
+                    $$global = Request::getText($global, '', 'POST');
                 } else {
                     $$global = $default;
                 }
@@ -390,7 +386,7 @@ switch ($op) {
 
                 'message' => $message,
 
-                'nohtml' => intval($nohtml),
+                'nohtml' => tinyd_sanitize_nohtml($nohtml),
 
                 'nosmiley' => intval($nosmiley),
 
@@ -471,7 +467,7 @@ switch ($op) {
         $xoopsTpl->assign('last_modified', $last_modified);
         $xoopsTpl->assign('last_modified_text', $last_modified ? formatTimestamp($last_modified) : '-');
         $xoopsTpl->assign('created_text', $created ? formatTimestamp($created) : '-');
-        $xoopsTpl->assign('ticket_html', $xoopsGTicket->getTicketHtml(__LINE__));
+        $xoopsTpl->assign('ticket_html', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
         echo $xoopsTpl->fetch('file:' . XOOPS_ROOT_PATH . '/modules/' . $mydirname . '/templates/admin/tinycontent_admin_form.tpl');
 
@@ -479,15 +475,9 @@ switch ($op) {
 
         // preview popup
 
-        if (!empty($_POST['preview'])) {
+        if ($is_preview) {
 
-            // Ticket Check
-
-            if (!$xoopsGTicket->check()) {
-
-                redirect_header(XOOPS_URL . '/', 3, $xoopsGTicket->getErrors());
-
-            }
+            // Token 已於本段開頭驗證
 
             echo '
 
@@ -515,29 +505,27 @@ switch ($op) {
 
     case "editit":
 
-        // Ticket Check
+        // Token Check
 
-        if (!$xoopsGTicket->check()) {
+        tinyd_check_token();
 
-            redirect_header(XOOPS_URL . '/', 3, $xoopsGTicket->getErrors());
+        // 以 Xmf\Request::getText() 取原始字串（不過濾 HTML），再以資料庫層跳脫
+        $title4save = $xoopsDB->escape(\Xmf\Request::getText('title', '', 'POST'));
 
-        }
+        $html_header4save = $xoopsDB->escape(\Xmf\Request::getText('html_header', '', 'POST'));
 
-        $title4save = addslashes($_POST['title']);
+        $text4save = $xoopsDB->escape(\Xmf\Request::getText('message', '', 'POST'));
 
-        $html_header4save = addslashes($_POST['html_header']);
+        $visible = Request::getInt('visible', 0, 'POST') ? 1 : 0;
 
-        $text4save = addslashes($_POST['message']);
+        // 內容型態只允許 0～3，避免寫入 8/10（PHP eval）等危險型態
+        $nohtml = tinyd_sanitize_nohtml(\Xmf\Request::getInt('nohtml', 0, 'POST'));
 
-        $visible = empty($_POST['visible']) ? 0 : 1;
+        $nosmiley = Request::getInt('nosmiley', 0, 'POST') ? 1 : 0;
 
-        $nohtml = empty($_POST['nohtml']) ? 0 : intval($_POST['nohtml']);
+        $nobreaks = Request::getInt('nobreaks', 0, 'POST') ? 1 : 0;
 
-        $nosmiley = empty($_POST['nosmiley']) ? 0 : 1;
-
-        $nobreaks = empty($_POST['nobreaks']) ? 0 : 1;
-
-        $submenu = empty($_POST['submenu']) ? 0 : 1;
+        $submenu = Request::getInt('submenu', 0, 'POST') ? 1 : 0;
 
         // hp flag is set if there are no records which has flag of homepage
 
@@ -549,16 +537,18 @@ switch ($op) {
 
         $sql_set = "SET title='$title4save',text='$text4save',visible='$visible',nohtml='$nohtml',nosmiley='$nosmiley',nobreaks='$nobreaks',link='0',submenu='$submenu',html_header='$html_header4save'";
 
-        if ($op == 'add' || !empty($_POST['saveas'])) {
+        if ($op == 'add' || '' !== Request::getString('saveas', '', 'POST')) {
 
-            $sql = "INSERT INTO $mytablename $sql_set,created=NOW(),homepage='$hp_flag'";
+            // last_modified 欄位在 MySQL 5.6.6+（explicit_defaults_for_timestamp）不會自動更新，明確寫入
+            $sql = "INSERT INTO $mytablename $sql_set,created=NOW(),last_modified=NOW(),homepage='$hp_flag'";
 
         } else {
 
-            // not to update last_modified
-
-            if (!empty($_POST['dont_update_last_modified'])) {
+            // 勾選「勿自動更新」時保留原值，否則明確寫入目前時間
+            if (Request::getInt('dont_update_last_modified', 0, 'POST')) {
                 $sql_set .= ",last_modified=last_modified";
+            } else {
+                $sql_set .= ",last_modified=NOW()";
             }
 
             // change homepage only when it should be turned on
@@ -567,13 +557,13 @@ switch ($op) {
                 $sql_set .= ",homepage='$hp_flag'";
             }
 
-            $id = empty($_POST['id']) ? 0 : intval($_POST['id']);
+            $id = Request::getInt('id', 0, 'POST');
 
             $sql = "UPDATE $mytablename $sql_set WHERE storyid='$id'";
 
         }
 
-        $result = $xoopsDB->query($sql) or die(_TC_ERRORINSERT);
+        $result = tinyd_db_exec($sql) or die(_TC_ERRORINSERT);
 
         redirect_header("index.php?op=show", 1, _TC_DBUPDATED);
 
@@ -591,7 +581,7 @@ switch ($op) {
 
         tinyd_cp_header();
 
-        xoops_confirm(array('id' => intval($_GET['id']), 'op' => 'deleteit') + $xoopsGTicket->getTicketArray(__LINE__), 'index.php', _TC_RUSUREDEL, _YES);
+        xoops_confirm(array('id' => $id, 'op' => 'deleteit'), 'index.php', _TC_RUSUREDEL, _YES);
 
                 tinyd_cp_footer();
 
@@ -605,17 +595,13 @@ switch ($op) {
 
     case "deleteit":
 
-        // Ticket Check
+        // Token Check
 
-        if (!$xoopsGTicket->check()) {
+        tinyd_check_token();
 
-            redirect_header(XOOPS_URL . '/', 3, $xoopsGTicket->getErrors());
+        $id = Request::getInt('id', 0, 'POST');
 
-        }
-
-        $id = empty($_POST['id']) ? 0 : intval($_POST['id']);
-
-        $result = $xoopsDB->query("DELETE FROM $mytablename WHERE storyid='$id'");
+        $result = tinyd_db_exec("DELETE FROM $mytablename WHERE storyid='$id'");
 
         redirect_header("index.php?op=show", 1, _TC_DBUPDATED);
 
@@ -631,19 +617,17 @@ switch ($op) {
 
     case "moveto":
 
-        // Ticket Check
+        // Token Check
 
-        if (!$xoopsGTicket->check()) {
+        tinyd_check_token();
 
-            redirect_header(XOOPS_URL . '/', 3, $xoopsGTicket->getErrors());
+        $destModule = $module_handler->get(Request::getInt('dest_tinyd', 0, 'POST'));
 
-        }
-
-        $destModule = $module_handler->get(intval($_POST['dest_tinyd']));
+        $checked_ids = Request::getArray('checked_ids', [], 'POST');
 
         // error check
 
-        if (empty($_POST['checked_ids']) || !is_object($destModule)) {
+        if (empty($checked_ids) || !is_object($destModule)) {
 
             redirect_header("index.php?op=show", 1, _TC_DBUPDATED);
 
@@ -675,7 +659,7 @@ switch ($op) {
 
         }
 
-        foreach ($_POST['checked_ids'] as $src_id => $val) {
+        foreach ($checked_ids as $src_id => $val) {
 
             if (!$val) {
                 continue;
@@ -695,13 +679,14 @@ switch ($op) {
                     continue;
                 }
 
-                $set_sql .= "$colname='" . addslashes($colval) . "',";
+                // NULL 欄位維持 NULL，其餘以資料庫層跳脫
+                $set_sql .= null === $colval ? "`$colname`=NULL," : "`$colname`='" . $xoopsDB->escape($colval) . "',";
 
             }
 
             $set_sql = substr($set_sql, 0, -1);
 
-            $ins_rs = $xoopsDB->query("INSERT INTO $dest_tablename SET $set_sql");
+            $ins_rs = tinyd_db_exec("INSERT INTO $dest_tablename SET $set_sql");
 
             $dest_id = $xoopsDB->getInsertId();
 
@@ -715,7 +700,7 @@ switch ($op) {
 
             // delete the record
 
-            $del_rs = $xoopsDB->query("DELETE FROM $mytablename WHERE storyid='" . intval($src_id) . "'");
+            $del_rs = tinyd_db_exec("DELETE FROM $mytablename WHERE storyid='" . intval($src_id) . "'");
 
         }
 
