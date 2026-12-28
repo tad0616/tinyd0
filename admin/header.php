@@ -2,6 +2,9 @@
 // Admin header/footer helpers (same structure as tadtools: Xmf admin navigation + stylesheet)
 
 require_once dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
 require_once dirname(__DIR__) . '/include/functions.inc.php';
 
 xoops_loadLanguage('modinfo', $xoopsModule->getVar('dirname'));

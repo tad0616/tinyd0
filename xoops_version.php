@@ -72,7 +72,7 @@ include_once XOOPS_ROOT_PATH . "/modules/$mydirname/include/constants.inc.php";
 
 $modversion['name'] = _MI_TINYCONTENT_NAME . $mydirnumber;
 
-$modversion['version']   = isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511 ? '4.0.1-Stable' : '4.01';
+$modversion['version']   = isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511 ? '4.2.0-Stable' : '4.2';
 // release: 2026-12-09 v4.01
 $modversion['min_php']   = '8.3.0';
 $modversion['min_xoops'] = '2.5.11';
