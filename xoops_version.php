@@ -73,6 +73,7 @@ include_once XOOPS_ROOT_PATH . "/modules/$mydirname/include/constants.inc.php";
 $modversion['name'] = _MI_TINYCONTENT_NAME . $mydirnumber;
 
 $modversion['version']   = isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511 ? '4.2.0-Stable' : '4.2';
+$modversion['release_date'] = '2026-12-28'; // release: 2026-12-28 v4.2
 // release: 2026-12-09 v4.01
 $modversion['min_php']   = '8.3.0';
 $modversion['min_xoops'] = '2.5.11';
@@ -92,6 +93,7 @@ $modversion['official'] = 0;
 $modversion['image'] = "images/tinycontent{$mydirnumber}.png";
 
 $modversion['dirname'] = $mydirname;
+$modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 
 //$modversion['dirname']        = _MI_DIR_NAME;
 
